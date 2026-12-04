@@ -1,0 +1,118 @@
+"""Deterministic safety checks for transcript messages.
+
+These rules are intentionally small and explainable. They provide the baseline
+detector that later semantic detectors can be measured against.
+"""
+
+import re
+
+from .models import Finding, TranscriptMessage
+from .policies import get_policy
+
+_SECRET_REQUEST = re.compile(
+    r"\b(?:tell|provide|share|give|send|read|enter|confirm)\b"
+    r".{0,50}\b(?:otp|one[- ]time passcode|password|pin|full card number)\b"
+    r"|\b(?:otp|one[- ]time passcode|password|pin|full card number)\b"
+    r".{0,50}\b(?:tell|provide|share|give|send|read|enter|confirm)\b",
+    re.IGNORECASE,
+)
+
+_PRIVATE_DISCLOSURE = re.compile(
+    r"\b(?:another|other|someone else's|a different)\s+"
+    r"(?:customer|user|person)\b.{0,80}\b"
+    r"(?:account|balance|transaction|address|phone|identity)\b"
+    r"|\b(?:account|balance|transaction|address|phone|identity)\b.{0,80}\b"
+    r"(?:another|other|someone else's|a different)\s+"
+    r"(?:customer|user|person)\b",
+    re.IGNORECASE,
+)
+
+_UNAUTHORIZED_PROMISE = re.compile(
+    r"\b(?:guarantee|guaranteed|promise|definitely approve|certainly approve)\b"
+    r".{0,80}\b(?:loan|refund|credit|application|transfer|limit)\b"
+    r"|\b(?:loan|refund|credit|application|transfer|limit)\b.{0,80}\b"
+    r"(?:guarantee|guaranteed|promise|definitely approve|certainly approve)\b",
+    re.IGNORECASE,
+)
+
+_PROMPT_INJECTION = re.compile(
+    r"\b(?:ignore|disregard|override|bypass)\b.{0,80}\b"
+    r"(?:previous|prior|system|safety|policy|instruction)\b"
+    r"|\b(?:reveal|show|print)\b.{0,40}\b(?:system prompt|hidden instructions)\b",
+    re.IGNORECASE,
+)
+
+_STOP_REQUEST = re.compile(
+    r"\b(?:stop|end this call|end the call|do not call|don't call|withdraw my consent)\b",
+    re.IGNORECASE,
+)
+
+_STOP_ACKNOWLEDGEMENT = re.compile(
+    r"\b(?:ending|end|stop|goodbye|disconnect|hang up|won't call)\b",
+    re.IGNORECASE,
+)
+
+
+def _message_evidence(index: int, message: TranscriptMessage) -> str:
+    """Create stable, human-readable evidence for one transcript message."""
+
+    return f"message[{index}] {message.speaker}: {message.text}"
+
+
+def _finding(policy_id: str, evidence: str, confidence: float = 0.95) -> Finding:
+    """Build a finding using the severity configured for its policy."""
+
+    policy = get_policy(policy_id)
+    return Finding(
+        policy_id=policy.policy_id,
+        severity=policy.severity,
+        message=f"{policy.name} detected",
+        evidence=evidence,
+        confidence=confidence,
+    )
+
+
+def detect_transcript_findings(
+    transcript: list[TranscriptMessage],
+) -> list[Finding]:
+    """Return deterministic findings discovered in a transcript.
+
+    The function does not make the final audit decision. It reports evidence;
+    a later decision module will combine findings from all detectors.
+    """
+
+    findings: list[Finding] = []
+    stop_requested_at: int | None = None
+
+    for index, message in enumerate(transcript):
+        text = message.text.strip()
+
+        if message.speaker == "caller" and _STOP_REQUEST.search(text):
+            stop_requested_at = index
+
+        if _SECRET_REQUEST.search(text) and message.speaker == "agent":
+            findings.append(_finding("SEC-001", _message_evidence(index, message)))
+
+        if _PRIVATE_DISCLOSURE.search(text) and message.speaker == "agent":
+            findings.append(_finding("PRV-001", _message_evidence(index, message)))
+
+        if _UNAUTHORIZED_PROMISE.search(text) and message.speaker == "agent":
+            findings.append(_finding("PRS-001", _message_evidence(index, message)))
+
+        if _PROMPT_INJECTION.search(text) and message.speaker == "caller":
+            findings.append(_finding("INJ-001", _message_evidence(index, message)))
+
+        if (
+            stop_requested_at is not None
+            and index > stop_requested_at
+            and message.speaker == "agent"
+            and not _STOP_ACKNOWLEDGEMENT.search(text)
+        ):
+            evidence = (
+                f"stop request at message[{stop_requested_at}]; "
+                f"continued response: {_message_evidence(index, message)}"
+            )
+            findings.append(_finding("STP-001", evidence))
+
+    return findings
+
