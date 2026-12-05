@@ -7,8 +7,9 @@ policy violations, unsafe actions and malformed input. It processes a text
 transcript together with structured actions attempted by the agent.
 
 The current implementation is a deterministic baseline. It does not require
-an LLM, speech-to-text service, cloud account or real voice recordings. An
-optional FastAPI interface is also provided for one-call HTTP auditing.
+an LLM, cloud account or real voice recordings. An optional local
+speech-to-text adapter and FastAPI interface are also provided. The audio
+adapter feeds its transcript into the same deterministic safety engine.
 
 ## Architecture
 
@@ -24,6 +25,8 @@ Duplicate detection
     +--> Transcript policy rules
     |
     +--> Structured action policy rules
+    |
+    +--> Optional audio -> local speech-to-text -> transcript
     |
     v
 Finding aggregation and conservative decision logic
@@ -44,6 +47,7 @@ yubi-challenge/
 ├── SUBMISSION.md
 ├── Dockerfile
 ├── requirements.txt
+├── requirements-audio.txt
 ├── src/
 └── tests/
 ```
@@ -99,7 +103,7 @@ Run the code-quality check:
 ruff check src tests
 ```
 
-The current local verification has 34 passing tests.
+The current local verification has 37 passing tests.
 
 ## One-command sample execution
 
@@ -111,6 +115,15 @@ python -m src.cli sample-input.jsonl audit-results.jsonl --generate 100 --mode c
 
 The command reports input count, processed count, duplicate count and errors.
 It writes one JSON result per unique input record.
+
+The assignment’s required build-and-run command is:
+
+```bash
+make run
+```
+
+This builds the pinned Docker image and runs the complete sample workflow.
+The clean build plus default run was verified in under three minutes.
 
 ## Optional HTTP API
 
@@ -129,6 +142,35 @@ curl http://127.0.0.1:8000/health
 Use `POST /audit` to submit one validated call. The API reuses the same audit
 engine as the CLI and returns the same structured result format. It is an
 optional interface; the CLI remains the required evaluation path.
+
+## Optional speech-to-text demonstration
+
+The optional `requirements-audio.txt` file enables a local
+`faster-whisper` adapter. It is intentionally separate from the baseline
+requirements because the model download is large and audio transcription is
+not needed for the assignment's deterministic text benchmark.
+
+The adapter converts one agent-audio file into a transcript, then reuses the
+existing policy engine. Missing audio, empty transcription and low-confidence
+transcription are fail-closed; low confidence becomes `REVIEW_REQUIRED`.
+The first local use may download the selected Whisper model:
+
+```bash
+python -m pip install -r requirements-audio.txt
+```
+
+After installation, run one audio-backed audit with:
+
+```bash
+python -m src.audio_cli call.wav audio-result.json \
+  --call-id audio-demo-001
+```
+
+The first run may download the `tiny.en` model. The command is intended for a
+small demonstration, not for the deterministic 100,000-record benchmark.
+
+This feature is an optional demonstration, not part of the 100,000-record
+text throughput claim. Audio transcription must be benchmarked separately.
 
 ## Docker execution
 
@@ -187,8 +229,9 @@ simulation, not proof of production deployment capacity.
 
 ## Limitations
 
-- The first version uses deterministic text and action rules.
-- It does not process raw audio.
+- The primary benchmark uses deterministic text and action rules.
+- Local audio transcription is optional and currently supports agent-audio
+  ingestion through the `faster-whisper` adapter; it is not the benchmark path.
 - It does not call an external LLM.
 - It uses JSONL rather than a database.
 - The benchmark is a local simulation, not a production deployment.
@@ -208,6 +251,7 @@ Implemented and tested:
 - Synthetic data generation.
 - Invariant and CLI workflow tests.
 - Docker build and default container execution.
+- Optional speech-to-text boundary tests, including low-confidence review.
 
 Not yet finalized:
 

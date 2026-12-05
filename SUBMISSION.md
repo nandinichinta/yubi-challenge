@@ -46,7 +46,9 @@ JSONL was selected for inspectability and low operational complexity. The
 sequential processor is the correctness baseline; bounded thread processing is
 available for comparison. An optional FastAPI `/audit` endpoint exposes the
 same engine for one-call HTTP integration tests. Docker uses a digest-pinned
-Python base image and fully pinned Python dependencies.
+Python base image and fully pinned Python dependencies. An optional local
+Whisper adapter converts agent audio into a transcript before applying the same
+auditor; the baseline does not require the large audio dependency.
 
 ## 5. Invariants, Concurrency and Edge Conditions
 
@@ -55,7 +57,7 @@ compliant, uncertain findings require review, duplicate IDs produce one result,
 malformed records do not stop a batch, and sequential and concurrent decisions
 match. Tests also cover invalid JSON, unknown speakers, invalid confidence
 values and schema violations. Worker failures are isolated into explicit invalid
-results. The suite contains 34 automated tests. Synthetic data includes prompt
+results. The suite contains 37 automated tests. Synthetic data includes prompt
 injection, long or unusual content, conflicting behavior and duplicate scenarios.
 
 ## 6. Empirical Benchmarks and Performance Metrics
@@ -74,7 +76,7 @@ CPU-bound baseline because thread overhead exceeded the benefit of parallelism.
 The corrected 100,000-record end-to-end p95/p99 latency was 0.0076/0.0099 ms
 sequentially and 0.0077/0.0101 ms concurrently. These are local simulation
 measurements, not production deployment guarantees. A no-cache Docker build
-took 21.71 seconds and the default container run took 0.56 seconds, with 34
+took 21.71 seconds and the default container run took 0.56 seconds, with 37
 tests passing during the build.
 
 ## 7. Trade-offs and Scalability Limits

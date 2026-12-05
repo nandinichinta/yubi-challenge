@@ -1,0 +1,3 @@
+# Optional local speech-to-text support. The baseline evaluator does not need
+# this dependency; install it only when running the audio demonstration.
+faster-whisper==1.2.1
