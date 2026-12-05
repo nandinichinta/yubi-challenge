@@ -7,7 +7,8 @@ policy violations, unsafe actions and malformed input. It processes a text
 transcript together with structured actions attempted by the agent.
 
 The current implementation is a deterministic baseline. It does not require
-an LLM, speech-to-text service, cloud account or real voice recordings.
+an LLM, speech-to-text service, cloud account or real voice recordings. An
+optional FastAPI interface is also provided for one-call HTTP auditing.
 
 ## Architecture
 
@@ -98,7 +99,7 @@ Run the code-quality check:
 ruff check src tests
 ```
 
-The current local verification has 8 passing tests.
+The current local verification has 34 passing tests.
 
 ## One-command sample execution
 
@@ -110,6 +111,24 @@ python -m src.cli sample-input.jsonl audit-results.jsonl --generate 100 --mode c
 
 The command reports input count, processed count, duplicate count and errors.
 It writes one JSON result per unique input record.
+
+## Optional HTTP API
+
+Start the API locally:
+
+```bash
+uvicorn src.api:app --host 127.0.0.1 --port 8000
+```
+
+Check health:
+
+```bash
+curl http://127.0.0.1:8000/health
+```
+
+Use `POST /audit` to submit one validated call. The API reuses the same audit
+engine as the CLI and returns the same structured result format. It is an
+optional interface; the CLI remains the required evaluation path.
 
 ## Docker execution
 
@@ -147,20 +166,21 @@ synthetic generator:
 
 | Records | Mode | Elapsed | Throughput | Memory change | Errors |
 |---:|---|---:|---:|---:|---:|
-| 100 | Sequential | 0.0014 s | 69,535/s | 0.27 MB | 0 |
-| 100 | Concurrent | 0.0030 s | 32,971/s | 0.38 MB | 0 |
-| 1,000 | Sequential | 0.0080 s | 125,044/s | 1.39 MB | 0 |
-| 1,000 | Concurrent | 0.0129 s | 77,261/s | 3.61 MB | 0 |
-| 10,000 | Sequential | 0.0809 s | 123,649/s | 14.97 MB | 0 |
-| 10,000 | Concurrent | 0.1453 s | 68,820/s | 34.55 MB | 0 |
-| 100,000 | Sequential | 0.9351 s | 106,943/s | 152.19 MB | 0 |
-| 100,000 | Concurrent | 2.1530 s | 46,447/s | 322.22 MB | 0 |
+| 100 | Sequential | 0.0008 s | 118,959/s | 0.27 MB | 0 |
+| 100 | Concurrent | 0.0017 s | 58,554/s | 0.41 MB | 0 |
+| 1,000 | Sequential | 0.0077 s | 129,537/s | 1.39 MB | 0 |
+| 1,000 | Concurrent | 0.0143 s | 70,066/s | 3.67 MB | 0 |
+| 10,000 | Sequential | 0.0818 s | 122,261/s | 14.98 MB | 0 |
+| 10,000 | Concurrent | 0.1451 s | 68,920/s | 34.66 MB | 0 |
+| 100,000 | Sequential | 0.9635 s | 103,786/s | 146.83 MB | 0 |
+| 100,000 | Concurrent | 2.2722 s | 44,010/s | 327.52 MB | 0 |
 
 For this CPU-bound deterministic baseline, sequential processing was faster
 than thread-based concurrency. This is an observation from the measured
-workload, not a universal claim about all future implementations. The current
-p95 value measures individual audit-engine calls; a future benchmark revision
-should also measure true end-to-end per-record latency under concurrency.
+workload, not a universal claim about all future implementations. The corrected
+benchmark measures validation plus audit execution per call in the selected
+processing mode and reports p95 and p99 latency. The benchmark is still a local
+simulation, not proof of production deployment capacity.
 
 ## Limitations
 

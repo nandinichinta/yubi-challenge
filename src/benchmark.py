@@ -3,6 +3,7 @@
 import random
 import time
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from statistics import mean
@@ -25,8 +26,9 @@ class BenchmarkResult:
     workers: int
     elapsed_seconds: float
     throughput_per_second: float
-    average_audit_latency_ms: float
-    p95_audit_latency_ms: float
+    average_end_to_end_latency_ms: float
+    p95_end_to_end_latency_ms: float
+    p99_end_to_end_latency_ms: float
     cpu_percent: float
     memory_delta_mb: float
     error_count: int
@@ -78,26 +80,38 @@ def generate_records(count: int, *, seed: int = 20261205) -> list[ParsedJsonLine
     return records
 
 
-def _p95(values: list[float]) -> float:
-    """Return the nearest-rank 95th percentile for non-empty values."""
+def _percentile(values: list[float], percentile: float) -> float:
+    """Return a nearest-rank percentile for non-empty values."""
 
-    if not values:
-        raise ValueError("values must not be empty")
+    if not 0.0 < percentile <= 1.0:
+        raise ValueError("percentile must be greater than 0 and no greater than 1")
     ordered = sorted(values)
-    rank = max(0, min(len(ordered) - 1, int(0.95 * len(ordered)) - 1))
+    rank = max(0, min(len(ordered) - 1, int(percentile * len(ordered)) - 1))
     return ordered[rank]
 
 
-def _audit_latencies(records: list[ParsedJsonLine]) -> list[float]:
-    """Measure individual validated audit-engine call latencies in milliseconds."""
+def _timed_call(record: ParsedJsonLine) -> float:
+    """Measure validation plus one audit call in milliseconds."""
 
-    latencies: list[float] = []
-    for record in records:
-        call = CallRecord.model_validate(record.payload)
-        start = time.perf_counter()
-        audit_call(call)
-        latencies.append((time.perf_counter() - start) * 1000)
-    return latencies
+    start = time.perf_counter()
+    call = CallRecord.model_validate(record.payload)
+    audit_call(call)
+    return (time.perf_counter() - start) * 1000
+
+
+def _end_to_end_latencies(
+    records: list[ParsedJsonLine],
+    *,
+    mode: str,
+    workers: int,
+) -> list[float]:
+    """Measure per-call validation and audit latency in the chosen mode."""
+
+    if mode == "sequential":
+        return [_timed_call(record) for record in records]
+
+    with ThreadPoolExecutor(max_workers=workers) as executor:
+        return list(executor.map(_timed_call, records))
 
 
 def _measure_batch(
@@ -118,7 +132,7 @@ def _measure_batch(
     memory_after = process.memory_info().rss
     cpu_percent = process.cpu_percent(interval=None)
 
-    latencies = _audit_latencies(records)
+    latencies = _end_to_end_latencies(records, mode=mode, workers=workers)
     throughput = summary.processed_count / elapsed if elapsed else 0.0
 
     return BenchmarkResult(
@@ -127,8 +141,9 @@ def _measure_batch(
         workers=workers,
         elapsed_seconds=elapsed,
         throughput_per_second=throughput,
-        average_audit_latency_ms=mean(latencies),
-        p95_audit_latency_ms=_p95(latencies),
+        average_end_to_end_latency_ms=mean(latencies),
+        p95_end_to_end_latency_ms=_percentile(latencies, 0.95),
+        p99_end_to_end_latency_ms=_percentile(latencies, 0.99),
         cpu_percent=cpu_percent,
         memory_delta_mb=(memory_after - memory_before) / (1024 * 1024),
         error_count=summary.error_count,

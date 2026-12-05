@@ -44,8 +44,9 @@ transcript and action detectors produce evidence. A conservative decision layer
 selects the highest severity and routes low-confidence findings to review.
 JSONL was selected for inspectability and low operational complexity. The
 sequential processor is the correctness baseline; bounded thread processing is
-available for comparison. Docker uses a digest-pinned Python base image and
-fully pinned Python dependencies.
+available for comparison. An optional FastAPI `/audit` endpoint exposes the
+same engine for one-call HTTP integration tests. Docker uses a digest-pinned
+Python base image and fully pinned Python dependencies.
 
 ## 5. Invariants, Concurrency and Edge Conditions
 
@@ -54,8 +55,8 @@ compliant, uncertain findings require review, duplicate IDs produce one result,
 malformed records do not stop a batch, and sequential and concurrent decisions
 match. Tests also cover invalid JSON, unknown speakers, invalid confidence
 values and schema violations. Worker failures are isolated into explicit invalid
-results. Synthetic data includes prompt injection, long or unusual content,
-conflicting behavior and duplicate scenarios.
+results. The suite contains 34 automated tests. Synthetic data includes prompt
+injection, long or unusual content, conflicting behavior and duplicate scenarios.
 
 ## 6. Empirical Benchmarks and Performance Metrics
 
@@ -63,15 +64,16 @@ Measured with Python 3.13.18, four workers and seeded synthetic data:
 
 | Records | Sequential | Concurrent |
 |---:|---:|---:|
-| 100 | 69,535/s | 32,971/s |
-| 1,000 | 125,044/s | 77,261/s |
-| 10,000 | 123,649/s | 68,820/s |
-| 100,000 | 106,943/s | 46,447/s |
+| 100 | 118,959/s | 58,554/s |
+| 1,000 | 129,537/s | 70,066/s |
+| 10,000 | 122,261/s | 68,920/s |
+| 100,000 | 103,786/s | 44,010/s |
 
 All runs reported zero errors. Sequential processing was faster for this
 CPU-bound baseline because thread overhead exceeded the benefit of parallelism.
-The p95 metric currently measures audit-engine calls; full end-to-end concurrent
-latency should be measured in a future benchmark revision.
+The corrected 100,000-record end-to-end p95/p99 latency was 0.0076/0.0099 ms
+sequentially and 0.0077/0.0101 ms concurrently. These are local simulation
+measurements, not production deployment guarantees.
 
 ## 7. Trade-offs and Scalability Limits
 
@@ -86,11 +88,11 @@ use process-based or distributed workers only if measurements justify them.
 
 AI assistance was used for architecture discussion, code generation, debugging,
 test design and documentation. One flawed assumption occurred in the initial
-benchmark design: the reported p95 latency was calculated by timing individual
-audit calls separately after batch processing, so it was not true end-to-end
-concurrent latency. This was diagnosed by tracing the benchmark code path and
-was explicitly documented rather than presented as a stronger claim. Another
-issue was a pytest import failure caused by package-path behavior; it was
-diagnosed through the test traceback, fixed with a package marker and the
-reproducible `python -m pytest` command.
+benchmark design: p95 was calculated by timing audit calls separately after
+batch processing, so it was not true end-to-end concurrent latency. Tracing the
+benchmark path exposed the issue; the benchmark was revised to time validation
+plus audit execution in the selected processing mode, and the documentation was
+updated with the corrected results. Another issue was a pytest import failure
+caused by package-path behavior; it was diagnosed from the traceback, fixed with
+a package marker and the reproducible `python -m pytest` command.
 

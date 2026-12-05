@@ -13,6 +13,8 @@ COPY tests ./tests
 
 RUN python -m pytest -q
 
+EXPOSE 8000
+
 ENTRYPOINT ["python", "-m", "src.cli"]
 CMD ["sample-input.jsonl", "audit-results.jsonl", "--generate", "100", "--mode", "concurrent", "--workers", "4"]
 

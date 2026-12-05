@@ -2,8 +2,11 @@
 __pycache__/
 .pytest_cache/
 .ruff_cache/
+.hypothesis/
 .DS_Store
 .env
 .env.*
 sample-input.jsonl
 audit-results.jsonl
+demo-input.jsonl
+demo-results.jsonl
