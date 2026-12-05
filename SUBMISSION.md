@@ -6,7 +6,7 @@ Submission Header: Problem 4 – AI Voice Agent Safety & Invariant Verification
 
 **GitHub Repository Link:** https://github.com/nandinichinta/yubi-challenge
 
-**Target Commit Hash:** 77d03b509a9008dff1fa56984570f1c6cfaec1d2
+**Target Commit Hash:** 04379c8f21cb1d0af94895b22c0fd471f57acad4
 
 ## 1. Problem Definition
 
