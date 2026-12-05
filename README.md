@@ -146,6 +146,9 @@ docker run --rm yubi-challenge:dev
 
 The Docker image runs the test suite during the build. The verified default
 container workflow generated and processed 100 records with zero errors.
+A no-cache build was measured at 21.71 seconds and the default container run
+at 0.56 seconds in the current environment, both within the three-minute
+requirement.
 
 ## Benchmarking
 

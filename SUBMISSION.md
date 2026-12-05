@@ -73,7 +73,9 @@ All runs reported zero errors. Sequential processing was faster for this
 CPU-bound baseline because thread overhead exceeded the benefit of parallelism.
 The corrected 100,000-record end-to-end p95/p99 latency was 0.0076/0.0099 ms
 sequentially and 0.0077/0.0101 ms concurrently. These are local simulation
-measurements, not production deployment guarantees.
+measurements, not production deployment guarantees. A no-cache Docker build
+took 21.71 seconds and the default container run took 0.56 seconds, with 34
+tests passing during the build.
 
 ## 7. Trade-offs and Scalability Limits
 
