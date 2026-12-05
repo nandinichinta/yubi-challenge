@@ -23,9 +23,9 @@ call IDs, evaluates transcript and action policies, aggregates evidence and
 writes one audit result per unique call. Results are `COMPLIANT`, `VIOLATION`,
 `REVIEW_REQUIRED` or `INVALID_INPUT`. Uncertain and malformed records are never
 automatically approved. The baseline uses deterministic rules because they are
-fast, reproducible and explainable. Audio, external LLMs and cloud services
-were deferred to avoid mixing speech-recognition or network failures with the
-core safety-verification experiment.
+fast, reproducible and explainable. An optional local Whisper adapter and audio
+CLI convert agent audio into a transcript before applying the same safety
+engine; the 100,000-record benchmark remains transcript-based.
 
 ## 3. User Interface
 
@@ -33,6 +33,12 @@ The interface is a command-line JSONL workflow. A sample run is:
 
 ```bash
 python -m src.cli sample-input.jsonl audit-results.jsonl --generate 100 --mode concurrent --workers 4
+```
+
+The required containerized execution is:
+
+```bash
+make run
 ```
 
 ## 4. System Architecture and Technical Approach
