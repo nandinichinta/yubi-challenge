@@ -7,9 +7,9 @@ policy violations, unsafe actions and malformed input. It processes a text
 transcript together with structured actions attempted by the agent.
 
 The current implementation is a deterministic baseline. It does not require
-an LLM, cloud account or real voice recordings. An optional local
-speech-to-text adapter and FastAPI interface are also provided. The audio
-adapter feeds its transcript into the same deterministic safety engine.
+an LLM, cloud account or real voice recordings. Optional local speech-to-text,
+semantic review and FastAPI interfaces are also provided. These optional paths
+feed evidence into the same conservative safety engine.
 
 ## Architecture
 
@@ -27,6 +27,8 @@ Duplicate detection
     +--> Structured action policy rules
     |
     +--> Optional audio -> local speech-to-text -> transcript
+    |
+    +--> Optional semantic review for ambiguous transcripts
     |
     v
 Finding aggregation and conservative decision logic
@@ -173,6 +175,19 @@ small demonstration, not for the deterministic 100,000-record benchmark.
 This feature is an optional demonstration, not part of the 100,000-record
 text throughput claim. Audio transcription must be benchmarked separately.
 
+## Optional semantic review
+
+The `src.semantic_review` module provides a pluggable semantic-review
+interface for paraphrases that deterministic rules may not recognize. An
+OpenAI-compatible reviewer can be configured at runtime with an endpoint,
+model and environment-provided API key; no credential is stored in the
+repository. Semantic results are validated before they become findings.
+
+Deterministic critical findings remain authoritative. Low-confidence semantic
+findings and provider failures become `REVIEW_REQUIRED`, so the semantic layer
+cannot silently approve an uncertain call. The 100,000-record benchmark does
+not include network model latency and remains reproducible without an API key.
+
 ## Docker execution
 
 Build the image:
@@ -253,4 +268,5 @@ Implemented and tested:
 - Invariant and CLI workflow tests.
 - Docker build and default container execution.
 - Optional speech-to-text boundary tests, including low-confidence review.
+- Optional semantic-review tests for paraphrases, uncertainty and provider failure.
 

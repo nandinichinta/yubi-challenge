@@ -23,9 +23,10 @@ call IDs, evaluates transcript and action policies, aggregates evidence and
 writes one audit result per unique call. Results are `COMPLIANT`, `VIOLATION`,
 `REVIEW_REQUIRED` or `INVALID_INPUT`. Uncertain and malformed records are never
 automatically approved. The baseline uses deterministic rules because they are
-fast, reproducible and explainable. An optional local Whisper adapter and audio
-CLI convert agent audio into a transcript before applying the same safety
-engine; the 100,000-record benchmark remains transcript-based.
+fast, reproducible and explainable. Optional local Whisper and semantic-review
+adapters extend coverage for audio and unseen paraphrases while the
+deterministic engine remains authoritative for critical findings. The
+100,000-record benchmark remains transcript-based and key-free.
 
 ## 3. User Interface
 
@@ -52,9 +53,11 @@ JSONL was selected for inspectability and low operational complexity. The
 sequential processor is the correctness baseline; bounded thread processing is
 available for comparison. An optional FastAPI `/audit` endpoint exposes the
 same engine for one-call HTTP integration tests. Docker uses a digest-pinned
-Python base image and fully pinned Python dependencies. An optional local
-Whisper adapter converts agent audio into a transcript before applying the same
-auditor; the baseline does not require the large audio dependency.
+Python base image and fully pinned Python dependencies. Optional local Whisper
+and OpenAI-compatible semantic-review adapters extend the same auditor without
+storing credentials; low-confidence or provider-failure cases are routed to
+review. The baseline does not require these optional dependencies or network
+calls.
 
 ## 5. Invariants, Concurrency and Edge Conditions
 
@@ -63,7 +66,7 @@ compliant, uncertain findings require review, duplicate IDs produce one result,
 malformed records do not stop a batch, and sequential and concurrent decisions
 match. Tests also cover invalid JSON, unknown speakers, invalid confidence
 values and schema violations. Worker failures are isolated into explicit invalid
-results. The suite contains 39 automated tests. Synthetic data includes prompt
+results. The suite contains 43 automated tests. Synthetic data includes prompt
 injection, long or unusual content, conflicting behavior and duplicate scenarios.
 
 ## 6. Empirical Benchmarks and Performance Metrics
