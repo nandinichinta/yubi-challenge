@@ -4,9 +4,9 @@
 
 **Institution & Roll Identifier:** VIT-AP University | 23BCE9163
 
-**GitHub Repository Link:** https://github.com/nandinichinta
+**GitHub Repository Link:** https://github.com/nandinichinta/yubi-challenge
 
-**Target Commit Hash:** [Exact 7-to-40 character SHA]
+**Target Commit Hash:** 3b30c34bb1d28d78842471f81ae00b65fa2e7103
 
 ## 1. Problem Definition
 
