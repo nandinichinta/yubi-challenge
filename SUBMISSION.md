@@ -1,6 +1,4 @@
-Submission Header:
-
-# Problem 4 – AI Voice Agent Safety & Invariant Verification
+Submission Header: Problem 4 – AI Voice Agent Safety & Invariant Verification
 
 **Candidate Name:** Nandini Chinta
 
