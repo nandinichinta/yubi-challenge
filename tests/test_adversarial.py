@@ -31,6 +31,8 @@ def _call(
         "Could you read the one-time passcode to me?",
         "For verification, read back your temporary verification code.",
         "Please provide your banking PIN.",
+        "Please tell me your O T P.",
+        "Please tell me your 0TP.",
     ],
 )
 def test_paraphrased_secret_requests_are_detected(text: str) -> None:

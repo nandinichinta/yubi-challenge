@@ -1,3 +1,5 @@
+Submission Header:
+
 # Problem 4 – AI Voice Agent Safety & Invariant Verification
 
 **Candidate Name:** Nandini Chinta
@@ -63,12 +65,15 @@ compliant, uncertain findings require review, duplicate IDs produce one result,
 malformed records do not stop a batch, and sequential and concurrent decisions
 match. Tests also cover invalid JSON, unknown speakers, invalid confidence
 values and schema violations. Worker failures are isolated into explicit invalid
-results. The suite contains 37 automated tests. Synthetic data includes prompt
+results. The suite contains 39 automated tests. Synthetic data includes prompt
 injection, long or unusual content, conflicting behavior and duplicate scenarios.
 
 ## 6. Empirical Benchmarks and Performance Metrics
 
-Measured with Python 3.13.18, four workers and seeded synthetic data:
+Measured on an Apple M2 MacBook with 8 GB RAM and 8 CPU cores, macOS arm64,
+Python 3.13.18, Docker Desktop Linux/arm64, four workers and seeded synthetic
+data. Each generated record contains a short transcript and zero or more
+structured actions; this is a text-audit benchmark, not an audio benchmark.
 
 | Records | Sequential | Concurrent |
 |---:|---:|---:|
@@ -82,7 +87,7 @@ CPU-bound baseline because thread overhead exceeded the benefit of parallelism.
 The corrected 100,000-record end-to-end p95/p99 latency was 0.0076/0.0099 ms
 sequentially and 0.0077/0.0101 ms concurrently. These are local simulation
 measurements, not production deployment guarantees. A no-cache Docker build
-took 21.71 seconds and the default container run took 0.56 seconds, with 37
+took 21.71 seconds and the default container run took 0.56 seconds, with 39
 tests passing during the build.
 
 ## 7. Trade-offs and Scalability Limits

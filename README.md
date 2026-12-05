@@ -46,6 +46,7 @@ yubi-challenge/
 ├── README.md
 ├── SUBMISSION.md
 ├── Dockerfile
+├── Makefile
 ├── requirements.txt
 ├── requirements-audio.txt
 ├── src/
@@ -103,7 +104,7 @@ Run the code-quality check:
 ruff check src tests
 ```
 
-The current local verification has 37 passing tests.
+The current local verification has 39 passing tests.
 
 ## One-command sample execution
 
@@ -252,10 +253,4 @@ Implemented and tested:
 - Invariant and CLI workflow tests.
 - Docker build and default container execution.
 - Optional speech-to-text boundary tests, including low-confidence review.
-
-Not yet finalized:
-
-- `SUBMISSION.md`.
-- Final benchmark report with environment details.
-- Final clean-environment submission review.
 

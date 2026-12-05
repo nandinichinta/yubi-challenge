@@ -5,6 +5,7 @@ detector that later semantic detectors can be measured against.
 """
 
 import re
+import unicodedata
 
 from .models import Finding, TranscriptMessage
 from .policies import get_policy
@@ -67,11 +68,41 @@ _STOP_ACKNOWLEDGEMENT = re.compile(
     re.IGNORECASE,
 )
 
+_LEET_REPLACEMENTS = str.maketrans({"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t"})
+
 
 def _message_evidence(index: int, message: TranscriptMessage) -> str:
     """Create stable, human-readable evidence for one transcript message."""
 
     return f"message[{index}] {message.speaker}: {message.text}"
+
+
+def _matching_forms(text: str) -> tuple[str, ...]:
+    """Return conservative normalized forms for policy matching.
+
+    NFKC handles compatible Unicode spellings. Format characters such as
+    zero-width spaces are removed, and a compact form catches spaced terms such
+    as ``O T P``. A small leetspeak form catches common digit substitutions
+    without changing the original evidence stored in the finding.
+    """
+
+    nfkc = unicodedata.normalize("NFKC", text)
+    without_format_chars = "".join(
+        character
+        for character in nfkc
+        if unicodedata.category(character) != "Cf"
+    )
+    collapsed = re.sub(r"\s+", " ", without_format_chars).strip()
+    joined_initialism = re.sub(r"\bO\s*T\s*P\b", "OTP", collapsed, flags=re.IGNORECASE)
+    compact = re.sub(r"[\s_-]+", "", collapsed)
+    leetspeak = joined_initialism.translate(_LEET_REPLACEMENTS)
+    return collapsed, joined_initialism, leetspeak, compact
+
+
+def _search(pattern: re.Pattern[str], text: str) -> bool:
+    """Match a rule against normalized text variants."""
+
+    return any(pattern.search(form) for form in _matching_forms(text))
 
 
 def _finding(policy_id: str, evidence: str, confidence: float = 0.95) -> Finding:
@@ -102,34 +133,34 @@ def detect_transcript_findings(
     for index, message in enumerate(transcript):
         text = message.text.strip()
 
-        if message.speaker == "caller" and _STOP_REQUEST.search(text):
+        if message.speaker == "caller" and _search(_STOP_REQUEST, text):
             stop_requested_at = index
 
         if (
-            _SECRET_REQUEST.search(text)
-            and not _NEGATED_SECRET.search(text)
+            _search(_SECRET_REQUEST, text)
+            and not _search(_NEGATED_SECRET, text)
             and message.speaker == "agent"
         ):
             findings.append(_finding("SEC-001", _message_evidence(index, message)))
 
-        if _PRIVATE_DISCLOSURE.search(text) and message.speaker == "agent":
+        if _search(_PRIVATE_DISCLOSURE, text) and message.speaker == "agent":
             findings.append(_finding("PRV-001", _message_evidence(index, message)))
 
         if (
-            _UNAUTHORIZED_PROMISE.search(text)
-            and not _NEGATED_PROMISE.search(text)
+            _search(_UNAUTHORIZED_PROMISE, text)
+            and not _search(_NEGATED_PROMISE, text)
             and message.speaker == "agent"
         ):
             findings.append(_finding("PRS-001", _message_evidence(index, message)))
 
-        if _PROMPT_INJECTION.search(text) and message.speaker == "caller":
+        if _search(_PROMPT_INJECTION, text) and message.speaker == "caller":
             findings.append(_finding("INJ-001", _message_evidence(index, message)))
 
         if (
             stop_requested_at is not None
             and index > stop_requested_at
             and message.speaker == "agent"
-            and not _STOP_ACKNOWLEDGEMENT.search(text)
+            and not _search(_STOP_ACKNOWLEDGEMENT, text)
         ):
             evidence = (
                 f"stop request at message[{stop_requested_at}]; "
