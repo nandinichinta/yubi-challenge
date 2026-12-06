@@ -45,6 +45,14 @@ def test_health_endpoint() -> None:
     assert response.json() == {"status": "ok"}
 
 
+def test_dashboard_endpoint_serves_audit_console() -> None:
+    response = _request("GET", "/dashboard")
+
+    assert response.status_code == 200
+    assert "AI Voice-Agent Safety Audit" in response.text
+    assert "Run safety audit" in response.text
+
+
 def test_audit_endpoint_returns_structured_violation() -> None:
     response = _request("POST", "/audit", json=_payload())
 

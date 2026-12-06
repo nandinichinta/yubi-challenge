@@ -3,6 +3,7 @@
 from fastapi import FastAPI
 
 from .audit_engine import audit_call
+from .dashboard import dashboard_response
 from .models import AuditResult, CallRecord
 
 app = FastAPI(
@@ -17,6 +18,13 @@ def health() -> dict[str, str]:
     """Return a simple liveness response."""
 
     return {"status": "ok"}
+
+
+@app.get("/dashboard", include_in_schema=False)
+def dashboard_endpoint():
+    """Serve the dependency-free browser audit console."""
+
+    return dashboard_response()
 
 
 @app.post("/audit", response_model=AuditResult)

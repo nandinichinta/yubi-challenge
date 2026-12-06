@@ -147,6 +147,11 @@ Use `POST /audit` to submit one validated call. The API reuses the same audit
 engine as the CLI and returns the same structured result format. It is an
 optional interface; the CLI remains the required evaluation path.
 
+Open the browser dashboard at `http://127.0.0.1:8000/dashboard` after starting
+Uvicorn. It submits a structured call to `POST /audit` and displays the
+decision, severity, confidence, evidence and review status. The dashboard is
+dependency-free and does not replace the CLI evaluation path.
+
 ## Optional speech-to-text demonstration
 
 The optional `requirements-audio.txt` file enables a local
