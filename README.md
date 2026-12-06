@@ -55,6 +55,29 @@ The sequential processor is the correctness baseline. The bounded concurrent
 processor is used for throughput experiments. Both paths produce the same
 decision format.
 
+### End-to-end system flow
+
+```mermaid
+flowchart LR
+    A[JSONL batch] --> V[Schema validation]
+    B[FastAPI dashboard] --> V
+    C[Streaming provider events] --> N[Provider normalization]
+    D[Audio file] --> T[Optional speech-to-text]
+    N --> V
+    T --> V
+    V --> P[Versioned policy evaluation]
+    P --> E[Evidence aggregation]
+    E --> R{Fail-closed decision}
+    R --> O1[COMPLIANT]
+    R --> O2[VIOLATION]
+    R --> O3[REVIEW_REQUIRED]
+    R --> O4[INVALID_INPUT]
+```
+
+Every interface reaches the same policy and invariant layer. This prevents
+the dashboard, batch processor and streaming path from implementing different
+safety decisions.
+
 ## Repository structure
 
 ```text
