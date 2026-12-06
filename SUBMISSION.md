@@ -26,7 +26,8 @@ automatically approved. The baseline uses deterministic rules because they are
 fast, reproducible and explainable. Optional local Whisper and semantic-review
 adapters extend coverage for audio and unseen paraphrases while the
 deterministic engine remains authoritative for critical findings. The
-100,000-record benchmark remains transcript-based and key-free.
+100,000-record benchmark remains transcript-based and key-free. Results can
+also be emitted in an ordered SHA-256 evidence chain that detects tampering.
 
 ## 3. User Interface
 
@@ -66,7 +67,7 @@ compliant, uncertain findings require review, duplicate IDs produce one result,
 malformed records do not stop a batch, and sequential and concurrent decisions
 match. Tests also cover invalid JSON, unknown speakers, invalid confidence
 values and schema violations. Worker failures are isolated into explicit invalid
-results. The suite contains 43 automated tests. Synthetic data includes prompt
+results. The suite contains 48 automated tests. Synthetic data includes prompt
 injection, long or unusual content, conflicting behavior and duplicate scenarios.
 
 ## 6. Empirical Benchmarks and Performance Metrics

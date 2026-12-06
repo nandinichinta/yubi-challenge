@@ -6,6 +6,7 @@ from pathlib import Path
 from .batch_processor import process_jsonl_file
 from .concurrent_processor import process_batch_concurrent
 from .data_generator import write_sample_jsonl
+from .evidence_chain import write_evidence_chain
 from .jsonl_io import read_jsonl, write_results
 
 
@@ -41,6 +42,11 @@ def _build_parser() -> argparse.ArgumentParser:
         default=20261205,
         help="Synthetic-data seed (default: 20261205)",
     )
+    parser.add_argument(
+        "--chain-output",
+        type=Path,
+        help="Optional tamper-evident audit-chain JSONL output",
+    )
     return parser
 
 
@@ -63,6 +69,9 @@ def main(argv: list[str] | None = None) -> int:
             max_workers=args.workers,
         )
         write_results(args.output, summary.results)
+
+    if args.chain_output is not None:
+        write_evidence_chain(args.chain_output, summary.results)
 
     print(f"Input records: {summary.input_count}")
     print(f"Processed records: {summary.processed_count}")

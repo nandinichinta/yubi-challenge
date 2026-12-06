@@ -106,7 +106,7 @@ Run the code-quality check:
 ruff check src tests
 ```
 
-The current local verification has 39 passing tests.
+The current local verification has 48 passing tests.
 
 ## One-command sample execution
 
@@ -174,6 +174,20 @@ small demonstration, not for the deterministic 100,000-record benchmark.
 
 This feature is an optional demonstration, not part of the 100,000-record
 text throughput claim. Audio transcription must be benchmarked separately.
+
+## Tamper-evident evidence chain
+
+Pass `--chain-output evidence-chain.jsonl` to the CLI to write an ordered
+SHA-256 hash chain containing each audit result. The chain detects modified,
+removed or reordered records without changing the normal API result contract:
+
+```bash
+python -m src.cli input.jsonl output.jsonl --chain-output evidence-chain.jsonl
+python -c "from src.evidence_chain import verify_chain; print(verify_chain('evidence-chain.jsonl'))"
+```
+
+This is an integrity chain, not a digital signature. It proves that a chain
+has not changed since creation when the original chain is available.
 
 ## Optional semantic review
 
@@ -269,4 +283,5 @@ Implemented and tested:
 - Docker build and default container execution.
 - Optional speech-to-text boundary tests, including low-confidence review.
 - Optional semantic-review tests for paraphrases, uncertainty and provider failure.
+- Tamper-evident evidence-chain generation and verification.
 
