@@ -222,6 +222,11 @@ browser.
 *The dashboard identifies `SEC-001` as a critical violation and shows grounded
 evidence.*
 
+![Dashboard invariant floor](docs/screenshots/dashboard-invariants.png)
+
+*The live console displays the four invariant guarantees alongside the audit
+result.*
+
 ![Dashboard approving a safe call](docs/screenshots/dashboard-compliant.png)
 
 *The same interface returns `COMPLIANT` when no policy is triggered.*
