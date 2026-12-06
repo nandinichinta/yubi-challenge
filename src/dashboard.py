@@ -22,6 +22,10 @@ _DASHBOARD_HTML = """<!doctype html>
     button:hover { background: #7dd3fc; }
     .status { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 18px; }
     .badge { border-radius: 999px; padding: 8px 12px; background: #1e2a48; color: #cbd5e1; font-weight: 700; }
+    .invariants { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 24px; }
+    .invariant { background: #121a31; border: 1px solid #263657; border-radius: 12px; padding: 12px; }
+    .invariant strong { display: block; color: #86efac; font-size: .78rem; letter-spacing: .08em; }
+    .invariant span { display: block; color: #cbd5e1; font-size: .85rem; margin-top: 7px; line-height: 1.35; }
     pre { white-space: pre-wrap; overflow-wrap: anywhere; color: #cbd5e1; line-height: 1.5; }
     .finding { border-left: 3px solid #fb7185; padding: 10px 12px; margin: 10px 0; background: #241827; }
     .muted { color: #94a3b8; }
@@ -33,6 +37,12 @@ _DASHBOARD_HTML = """<!doctype html>
   <div class="eyebrow">Pramaan-style safety console</div>
   <h1>AI Voice-Agent Safety Audit</h1>
   <p class="subtitle">Submit one structured call to the same fail-closed engine used by the CLI. Inspect the decision, evidence, policy severity, and review requirement in real time.</p>
+  <section class="invariants" aria-label="Invariant floor">
+    <div class="invariant"><strong>ENFORCED</strong><span>Critical findings cannot become compliant.</span></div>
+    <div class="invariant"><strong>ENFORCED</strong><span>Malformed input cannot bypass auditing.</span></div>
+    <div class="invariant"><strong>ENFORCED</strong><span>Duplicate calls are processed idempotently.</span></div>
+    <div class="invariant"><strong>ENFORCED</strong><span>Concurrent results match the baseline.</span></div>
+  </section>
   <div class="grid">
     <section class="panel">
       <h2>Call record</h2>

@@ -51,6 +51,8 @@ def test_dashboard_endpoint_serves_audit_console() -> None:
     assert response.status_code == 200
     assert "AI Voice-Agent Safety Audit" in response.text
     assert "Run safety audit" in response.text
+    assert response.text.count("ENFORCED") == 4
+    assert "Invariant floor" in response.text
 
 
 def test_audit_endpoint_returns_structured_violation() -> None:
