@@ -6,7 +6,7 @@ Submission Header: Problem 4 – AI Voice Agent Safety & Invariant Verification
 
 **GitHub Repository Link:** https://github.com/nandinichinta/yubi-challenge
 
-**Target Commit Hash:** 6d0c82c941a5650a6cffa1108b8d3c7586efe54a
+**Target Commit Hash:** pending final implementation commit
 
 ## 1. Problem Definition
 
@@ -21,23 +21,22 @@ The system reads JSONL call records, validates their schema, removes duplicate
 call IDs, evaluates transcript and action policies, aggregates evidence and
 writes one audit result per unique call. Results are `COMPLIANT`, `VIOLATION`,
 `REVIEW_REQUIRED` or `INVALID_INPUT`. Uncertain and malformed records are never
-automatically approved. The baseline uses deterministic rules because they are
-fast, reproducible and explainable. Optional local Whisper and semantic-review
-adapters extend coverage for audio and unseen paraphrases while the
-deterministic engine remains authoritative for critical findings. The
+automatically approved. The baseline uses deterministic rules for speed,
+reproducibility and explainability. Optional Whisper and semantic adapters
+extend audio and paraphrase coverage; deterministic rules remain authoritative
+for critical findings. The
 100,000-record benchmark remains transcript-based and key-free. Results can
 also be emitted in an ordered SHA-256 evidence chain that detects tampering.
 
 ## 3. User Interface
 
-The interface is a command-line JSONL workflow, browser dashboard, and
-streaming API. A sample run is:
+The interface is CLI, dashboard, and streaming API. Sample run:
 
 ```bash
 python -m src.cli sample-input.jsonl audit-results.jsonl --generate 100 --mode concurrent --workers 4
 ```
 
-The required containerized execution is:
+Container execution:
 
 ```bash
 make run
@@ -55,8 +54,10 @@ session controller rejects turns after a caller stop request, while an ordered
 SHA-256 evidence chain detects later record tampering. The sequential processor
 is the correctness baseline; bounded thread processing is available for
 comparison. FastAPI exposes `/audit`, `/dashboard`, and streaming session
-endpoints over the same engine for
-HTTP integration and browser use. Docker uses a digest-pinned Python base image
+endpoints over the same engine for HTTP integration and browser use. Simulated
+Vapi, Retell and Bolna adapters normalize provider-shaped webhooks into one
+strict event contract; unknown providers use a generic fallback. Docker uses a
+digest-pinned Python base image
 and fully pinned Python dependencies. Optional local Whisper and
 OpenAI-compatible semantic-review adapters extend the same auditor without
 storing credentials; low-confidence or provider-failure cases are routed to
@@ -69,7 +70,7 @@ compliant, uncertain findings require review, duplicate IDs produce one result,
 malformed records do not stop a batch, and sequential and concurrent decisions
 match. Tests also cover invalid JSON, unknown speakers, invalid confidence
 values and schema violations. Worker failures are isolated into explicit invalid
-results. The suite contains 69 automated tests. Synthetic data includes prompt
+results. The suite contains 72 automated tests. Synthetic data includes prompt
 injection, long or unusual content, conflicting behavior and duplicate scenarios.
 
 ## 6. Empirical Benchmarks and Performance Metrics
@@ -91,8 +92,8 @@ CPU-bound baseline because thread overhead exceeded the benefit of parallelism.
 The corrected 100,000-record end-to-end p95/p99 latency was 0.0076/0.0099 ms
 sequentially and 0.0077/0.0101 ms concurrently. These are local simulation
 measurements, not production deployment guarantees. A no-cache Docker build
-took 21.71 seconds and the default container run took 0.56 seconds, with 39
-tests passing during the build.
+took 21.71 seconds and the default container run took 0.56 seconds, with the
+automated suite passing during the build.
 
 ## 7. Trade-offs and Scalability Limits
 

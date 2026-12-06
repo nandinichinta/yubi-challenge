@@ -7,8 +7,9 @@ from fastapi import FastAPI, HTTPException, status
 
 from .audit_engine import audit_call
 from .dashboard import dashboard_response
-from .ingestion import EventNormalizationError, GenericWebhookAdapter
+from .ingestion import EventNormalizationError
 from .models import AuditResult, CallRecord, StrictModel
+from .provider_adapters import ProviderAdapterRegistry
 from .streaming import EventStreamError, StreamingAuditSession
 
 
@@ -22,7 +23,7 @@ class StreamSessionRequest(StrictModel):
 
 _stream_sessions: dict[str, StreamingAuditSession] = {}
 _stream_lock = RLock()
-_webhook_adapter = GenericWebhookAdapter()
+_provider_adapters = ProviderAdapterRegistry()
 
 app = FastAPI(
     title="AI Voice Agent Safety Auditor",
@@ -96,7 +97,7 @@ def ingest_stream_event(call_id: str, raw_event: dict[str, Any]) -> dict[str, An
         if session is None:
             raise HTTPException(status_code=404, detail="session not found")
         try:
-            event = _webhook_adapter.normalize(raw_event)
+            event = _provider_adapters.normalize(raw_event)
             outcome = session.accept(event)
         except EventNormalizationError as error:
             raise HTTPException(status_code=422, detail=str(error)) from error

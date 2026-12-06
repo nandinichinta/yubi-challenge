@@ -108,7 +108,7 @@ Run the code-quality check:
 ruff check src tests
 ```
 
-The current local verification has 55 passing tests.
+Local verification: 72 tests pass.
 
 ## One-command sample execution
 
@@ -165,9 +165,11 @@ decision, severity, confidence, evidence and review status. The dashboard is
 dependency-free and does not replace the CLI evaluation path.
 
 Streaming clients can create a session with `POST /stream/sessions`, send
-normalized provider events to `/stream/sessions/{call_id}/events`, and inspect
-state with `GET /stream/sessions/{call_id}`. The API returns `409` for ordering
-or lifecycle conflicts and ignores repeated event IDs idempotently.
+provider-shaped events to `/stream/sessions/{call_id}/events`, and inspect
+state with `GET /stream/sessions/{call_id}`. Simulated Vapi, Retell and Bolna
+fixture adapters normalize different payload shapes into one strict event
+contract; unknown providers use the generic adapter. The API returns `409` for
+ordering or lifecycle conflicts and ignores repeated event IDs idempotently.
 
 ## Optional speech-to-text demonstration
 
@@ -318,4 +320,5 @@ Implemented and tested:
 - Optional semantic-review tests for paraphrases, uncertainty and provider failure.
 - Tamper-evident evidence-chain generation and verification.
 - Live stop-boundary enforcement and CI verification.
+- Provider-adapter contract tests for simulated Vapi, Retell and Bolna payloads.
 
