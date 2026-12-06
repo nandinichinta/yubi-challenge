@@ -2,6 +2,20 @@
 
 Problem 4 of the Yubi Engineering Campus Challenge.
 
+**Verified engineering prototype** — 72 automated tests passing, Docker
+execution verified, FastAPI dashboard, real-time streaming audit, provider
+adapters, and a measured 100,000-record benchmark.
+
+## What this demonstrates
+
+- Fail-closed safety decisions for unsafe, uncertain and malformed calls.
+- Explainable evidence for secret collection, privacy, actions, stop failures,
+  unauthorized promises and prompt injection.
+- One audit engine exposed through batch JSONL, HTTP, browser and streaming
+  workflows.
+- Provider-shaped events normalized into one strict internal contract.
+- Reproducible execution through pinned dependencies and Docker.
+
 This project audits synthetic banking-support voice-agent interactions for
 policy violations, unsafe actions and malformed input. It processes a text
 transcript together with structured actions attempted by the agent.
@@ -163,6 +177,20 @@ Open the browser dashboard at `http://127.0.0.1:8000/dashboard` after starting
 Uvicorn. It submits a structured call to `POST /audit` and displays the
 decision, severity, confidence, evidence and review status. The dashboard is
 dependency-free and does not replace the CLI evaluation path.
+
+### Live demonstration path
+
+The dashboard was manually verified with three representative cases:
+
+1. An OTP request returned `VIOLATION`, `SEC-001`, `CRITICAL`.
+2. A safe account-balance message returned `COMPLIANT`, `LOW`, with no findings.
+3. An unauthorized money transfer returned `VIOLATION`, `ACT-001`, `HIGH`.
+
+The streaming path was also verified with a Retell-shaped event. A session was
+created, a transcript event was normalized and accepted, and a call-ended event
+returned `FINALIZED` with the same `SEC-001` finding. Streaming requests use
+`curl` because the endpoints accept `POST`, while the dashboard is opened in a
+browser.
 
 Streaming clients can create a session with `POST /stream/sessions`, send
 provider-shaped events to `/stream/sessions/{call_id}/events`, and inspect
