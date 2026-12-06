@@ -2,7 +2,7 @@
 
 Problem 4 of the Yubi Engineering Campus Challenge.
 
-**Verified engineering prototype** — 72 automated tests passing, Docker
+**Verified engineering prototype** — 74 automated tests passing, Docker
 execution verified, FastAPI dashboard, real-time streaming audit, provider
 adapters, and a measured 100,000-record benchmark.
 
@@ -145,7 +145,7 @@ Run the code-quality check:
 ruff check src tests
 ```
 
-Local verification: 72 tests pass.
+Local verification: 74 tests pass.
 
 ## One-command sample execution
 
@@ -323,7 +323,7 @@ docker run --rm yubi-challenge:dev
 ```
 
 The Docker image runs the test suite during the build. The verified default
-container workflow ran 72 tests, generated and processed 100 records with zero
+container workflow ran 74 tests, generated and processed 100 records with zero
 errors, and completed within the three-minute requirement.
 A no-cache build was measured at 21.71 seconds and the default container run
 at 0.56 seconds in the current environment, both within the three-minute
@@ -365,6 +365,19 @@ For this CPU-bound deterministic baseline, sequential processing was faster
 than thread-based concurrency. This is an observation from the measured
 workload, not a universal claim about all future implementations. The benchmark
 is still a local simulation, not proof of production deployment capacity.
+
+### Invariant evidence report
+
+Generate a machine-readable summary of the core safety guarantees:
+
+```bash
+make invariants
+```
+
+The report is written to `benchmarks/results/invariant-report.json` and checks
+that critical findings never become compliant, malformed input becomes
+`INVALID_INPUT`, duplicate call IDs are idempotent, and sequential and
+concurrent results match. A passing report prints `Checks passed: 4/4`.
 
 ## Limitations
 

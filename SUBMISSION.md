@@ -69,9 +69,9 @@ The tests enforce that critical findings and processing errors cannot become
 compliant, uncertain findings require review, duplicate IDs produce one result,
 malformed records do not stop a batch, and sequential and concurrent decisions
 match. Tests also cover invalid JSON, unknown speakers, invalid confidence
-values and schema violations. Worker failures are isolated into explicit invalid
-results. The suite contains 72 automated tests. Synthetic data includes prompt
-injection, long or unusual content, conflicting behavior and duplicate scenarios.
+values and schema violations. Worker failures become invalid results. The suite
+contains 74 automated tests; `make invariants` reports these guarantees.
+Synthetic data includes injection, unusual content, conflicts and duplicates.
 
 ## 6. Empirical Benchmarks and Performance Metrics
 

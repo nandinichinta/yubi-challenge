@@ -1,4 +1,4 @@
-.PHONY: run test lint benchmark
+.PHONY: run test lint benchmark invariants
 
 IMAGE ?= yubi-challenge:submission
 
@@ -14,4 +14,7 @@ lint:
 
 benchmark:
 	python -c "from src.benchmark import run_benchmark; [print(result) for result in run_benchmark(1000, workers=4)]"
+
+invariants:
+	python -m src.invariant_report benchmarks/results/invariant-report.json --count 1000 --workers 4
 
