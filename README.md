@@ -164,6 +164,11 @@ Uvicorn. It submits a structured call to `POST /audit` and displays the
 decision, severity, confidence, evidence and review status. The dashboard is
 dependency-free and does not replace the CLI evaluation path.
 
+Streaming clients can create a session with `POST /stream/sessions`, send
+normalized provider events to `/stream/sessions/{call_id}/events`, and inspect
+state with `GET /stream/sessions/{call_id}`. The API returns `409` for ordering
+or lifecycle conflicts and ignores repeated event IDs idempotently.
+
 ## Optional speech-to-text demonstration
 
 The optional `requirements-audio.txt` file enables a local

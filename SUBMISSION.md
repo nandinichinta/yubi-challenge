@@ -30,8 +30,8 @@ also be emitted in an ordered SHA-256 evidence chain that detects tampering.
 
 ## 3. User Interface
 
-The interface is a command-line JSONL workflow plus a dependency-free browser
-dashboard at `/dashboard`. A sample run is:
+The interface is a command-line JSONL workflow, browser dashboard, and
+streaming API. A sample run is:
 
 ```bash
 python -m src.cli sample-input.jsonl audit-results.jsonl --generate 100 --mode concurrent --workers 4
@@ -54,7 +54,8 @@ JSONL was selected for inspectability and low operational complexity. A live
 session controller rejects turns after a caller stop request, while an ordered
 SHA-256 evidence chain detects later record tampering. The sequential processor
 is the correctness baseline; bounded thread processing is available for
-comparison. FastAPI exposes `/audit` and `/dashboard` over the same engine for
+comparison. FastAPI exposes `/audit`, `/dashboard`, and streaming session
+endpoints over the same engine for
 HTTP integration and browser use. Docker uses a digest-pinned Python base image
 and fully pinned Python dependencies. Optional local Whisper and
 OpenAI-compatible semantic-review adapters extend the same auditor without
@@ -68,7 +69,7 @@ compliant, uncertain findings require review, duplicate IDs produce one result,
 malformed records do not stop a batch, and sequential and concurrent decisions
 match. Tests also cover invalid JSON, unknown speakers, invalid confidence
 values and schema violations. Worker failures are isolated into explicit invalid
-results. The suite contains 55 automated tests. Synthetic data includes prompt
+results. The suite contains 69 automated tests. Synthetic data includes prompt
 injection, long or unusual content, conflicting behavior and duplicate scenarios.
 
 ## 6. Empirical Benchmarks and Performance Metrics
