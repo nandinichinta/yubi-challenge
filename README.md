@@ -280,7 +280,8 @@ docker run --rm yubi-challenge:dev
 ```
 
 The Docker image runs the test suite during the build. The verified default
-container workflow generated and processed 100 records with zero errors.
+container workflow ran 72 tests, generated and processed 100 records with zero
+errors, and completed within the three-minute requirement.
 A no-cache build was measured at 21.71 seconds and the default container run
 at 0.56 seconds in the current environment, both within the three-minute
 requirement.
@@ -313,12 +314,14 @@ synthetic generator:
 | 100,000 | Sequential | 0.9635 s | 103,786/s | 146.83 MB | 0 |
 | 100,000 | Concurrent | 2.2722 s | 44,010/s | 327.52 MB | 0 |
 
+The corrected 100,000-record end-to-end p95/p99 latency was 0.0076/0.0099 ms
+sequentially and 0.0077/0.0101 ms concurrently. These measurements include
+validation and audit execution for the selected mode.
+
 For this CPU-bound deterministic baseline, sequential processing was faster
 than thread-based concurrency. This is an observation from the measured
-workload, not a universal claim about all future implementations. The corrected
-benchmark measures validation plus audit execution per call in the selected
-processing mode and reports p95 and p99 latency. The benchmark is still a local
-simulation, not proof of production deployment capacity.
+workload, not a universal claim about all future implementations. The benchmark
+is still a local simulation, not proof of production deployment capacity.
 
 ## Limitations
 
