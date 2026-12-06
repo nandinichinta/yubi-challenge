@@ -215,6 +215,26 @@ returned `FINALIZED` with the same `SEC-001` finding. Streaming requests use
 `curl` because the endpoints accept `POST`, while the dashboard is opened in a
 browser.
 
+### Verified demonstration evidence
+
+![Dashboard detecting an OTP request](docs/screenshots/dashboard-violation.png)
+
+*The dashboard identifies `SEC-001` as a critical violation and shows grounded
+evidence.*
+
+![Dashboard approving a safe call](docs/screenshots/dashboard-compliant.png)
+
+*The same interface returns `COMPLIANT` when no policy is triggered.*
+
+![Streaming session finalized with a critical finding](docs/screenshots/streaming-finalized.png)
+
+*A provider-shaped streaming session is finalized with the normalized audit
+result.*
+
+![Automated tests and linting](docs/screenshots/terminal-tests.png)
+
+*Local verification shows the automated suite and code-quality check passing.*
+
 Streaming clients can create a session with `POST /stream/sessions`, send
 provider-shaped events to `/stream/sessions/{call_id}/events`, and inspect
 state with `GET /stream/sessions/{call_id}`. Simulated Vapi, Retell and Bolna
