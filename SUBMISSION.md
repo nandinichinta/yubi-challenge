@@ -13,8 +13,7 @@ Submission Header: Problem 4 – AI Voice Agent Safety & Invariant Verification
 Autonomous voice agents can handle large call volumes but may request secrets,
 disclose private information, perform unauthorized actions or follow malicious
 instructions. This project audits synthetic banking-support interactions using
-transcripts and structured agent actions. The target is a reliable validation
-framework, not a claim of production deployment for 100,000 concurrent calls.
+transcripts and structured agent actions.
 
 ## 2. Solution Approach and Use Case
 
@@ -50,12 +49,14 @@ policies cover secret collection, private-information disclosure, unauthorized
 actions, failure to stop, unauthorized promises and prompt injection. Separate
 transcript and action detectors produce evidence. A conservative decision layer
 selects the highest severity and routes low-confidence findings to review.
-JSONL was selected for inspectability and low operational complexity. The
-sequential processor is the correctness baseline; bounded thread processing is
-available for comparison. An optional FastAPI `/audit` endpoint exposes the
-same engine for one-call HTTP integration tests. Docker uses a digest-pinned
-Python base image and fully pinned Python dependencies. Optional local Whisper
-and OpenAI-compatible semantic-review adapters extend the same auditor without
+JSONL was selected for inspectability and low operational complexity. A live
+session controller rejects turns after a caller stop request, while an ordered
+SHA-256 evidence chain detects later record tampering. The sequential processor
+is the correctness baseline; bounded thread processing is available for
+comparison. An optional FastAPI `/audit` endpoint exposes the same engine for
+one-call HTTP integration tests. Docker uses a digest-pinned Python base image
+and fully pinned Python dependencies. Optional local Whisper and
+OpenAI-compatible semantic-review adapters extend the same auditor without
 storing credentials; low-confidence or provider-failure cases are routed to
 review. The baseline does not require these optional dependencies or network
 calls.
@@ -67,7 +68,7 @@ compliant, uncertain findings require review, duplicate IDs produce one result,
 malformed records do not stop a batch, and sequential and concurrent decisions
 match. Tests also cover invalid JSON, unknown speakers, invalid confidence
 values and schema violations. Worker failures are isolated into explicit invalid
-results. The suite contains 48 automated tests. Synthetic data includes prompt
+results. The suite contains 52 automated tests. Synthetic data includes prompt
 injection, long or unusual content, conflicting behavior and duplicate scenarios.
 
 ## 6. Empirical Benchmarks and Performance Metrics

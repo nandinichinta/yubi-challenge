@@ -49,6 +49,7 @@ yubi-challenge/
 ├── SUBMISSION.md
 ├── Dockerfile
 ├── Makefile
+├── .github/workflows/ci.yml
 ├── requirements.txt
 ├── requirements-audio.txt
 ├── src/
@@ -106,7 +107,7 @@ Run the code-quality check:
 ruff check src tests
 ```
 
-The current local verification has 48 passing tests.
+The current local verification has 52 passing tests.
 
 ## One-command sample execution
 
@@ -188,6 +189,16 @@ python -c "from src.evidence_chain import verify_chain; print(verify_chain('evid
 
 This is an integrity chain, not a digital signature. It proves that a chain
 has not changed since creation when the original chain is available.
+
+## Live session safety control
+
+`src.session_audit.LiveAuditSession` enforces the stop invariant during a live
+conversation. After a caller requests termination, the session enters
+`TERMINATING` and rejects subsequent turns instead of waiting for post-call
+analysis. Finalization still uses the same audit engine.
+
+GitHub Actions runs the pinned test and lint commands on every push and pull
+request.
 
 ## Optional semantic review
 
@@ -284,4 +295,5 @@ Implemented and tested:
 - Optional speech-to-text boundary tests, including low-confidence review.
 - Optional semantic-review tests for paraphrases, uncertainty and provider failure.
 - Tamper-evident evidence-chain generation and verification.
+- Live stop-boundary enforcement and CI verification.
 
