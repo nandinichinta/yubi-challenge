@@ -59,8 +59,7 @@ HTTP integration and browser use. Docker uses a digest-pinned Python base image
 and fully pinned Python dependencies. Optional local Whisper and
 OpenAI-compatible semantic-review adapters extend the same auditor without
 storing credentials; low-confidence or provider-failure cases are routed to
-review. The baseline does not require these optional dependencies or network
-calls.
+review. Validated JSON policy packs change metadata without engine edits.
 
 ## 5. Invariants, Concurrency and Edge Conditions
 
@@ -69,7 +68,7 @@ compliant, uncertain findings require review, duplicate IDs produce one result,
 malformed records do not stop a batch, and sequential and concurrent decisions
 match. Tests also cover invalid JSON, unknown speakers, invalid confidence
 values and schema violations. Worker failures are isolated into explicit invalid
-results. The suite contains 53 automated tests. Synthetic data includes prompt
+results. The suite contains 55 automated tests. Synthetic data includes prompt
 injection, long or unusual content, conflicting behavior and duplicate scenarios.
 
 ## 6. Empirical Benchmarks and Performance Metrics

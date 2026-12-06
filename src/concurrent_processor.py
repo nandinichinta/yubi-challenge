@@ -11,6 +11,7 @@ from .audit_engine import audit_call
 from .batch_processor import BatchSummary
 from .jsonl_io import ParsedJsonLine
 from .models import AuditResult, CallRecord, Decision, Severity
+from .policies import PolicyCatalog
 
 
 @dataclass(frozen=True)
@@ -62,16 +63,20 @@ def _candidate_policy_version(record: ParsedJsonLine) -> str:
     return "unknown"
 
 
-def _audit_worker(call: CallRecord) -> AuditResult:
+def _audit_worker(
+    call: CallRecord,
+    policy_catalog: PolicyCatalog | None = None,
+) -> AuditResult:
     """Worker function kept small so it is easy to benchmark and test."""
 
-    return audit_call(call)
+    return audit_call(call, policy_catalog)
 
 
 def process_batch_concurrent(
     records: Iterable[ParsedJsonLine],
     *,
     max_workers: int = 4,
+    policy_catalog: PolicyCatalog | None = None,
 ) -> BatchSummary:
     """Process independent records concurrently with bounded workers.
 
@@ -127,7 +132,7 @@ def process_batch_concurrent(
     concurrent_results: dict[int, AuditResult] = {}
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
         futures: dict[Future[AuditResult], int] = {
-            executor.submit(_audit_worker, item.call): item.position
+            executor.submit(_audit_worker, item.call, policy_catalog): item.position
             for item in work_items
         }
 

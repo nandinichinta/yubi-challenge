@@ -8,6 +8,7 @@ from .concurrent_processor import process_batch_concurrent
 from .data_generator import write_sample_jsonl
 from .evidence_chain import write_evidence_chain
 from .jsonl_io import read_jsonl, write_results
+from .policies import load_policy_pack
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -47,6 +48,11 @@ def _build_parser() -> argparse.ArgumentParser:
         type=Path,
         help="Optional tamper-evident audit-chain JSONL output",
     )
+    parser.add_argument(
+        "--policy-pack",
+        type=Path,
+        help="Optional versioned JSON policy pack",
+    )
     return parser
 
 
@@ -55,6 +61,7 @@ def main(argv: list[str] | None = None) -> int:
 
     parser = _build_parser()
     args = parser.parse_args(argv)
+    policy_catalog = load_policy_pack(args.policy_pack) if args.policy_pack else None
 
     if args.generate is not None:
         if args.generate < 1:
@@ -62,11 +69,12 @@ def main(argv: list[str] | None = None) -> int:
         write_sample_jsonl(args.input, args.generate, seed=args.seed)
 
     if args.mode == "sequential":
-        summary = process_jsonl_file(args.input, args.output)
+        summary = process_jsonl_file(args.input, args.output, policy_catalog)
     else:
         summary = process_batch_concurrent(
             read_jsonl(args.input),
             max_workers=args.workers,
+            policy_catalog=policy_catalog,
         )
         write_results(args.output, summary.results)
 

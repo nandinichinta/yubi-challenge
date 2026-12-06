@@ -3,14 +3,18 @@
 from .action_rules import detect_action_findings
 from .decision import build_audit_result
 from .models import AuditResult, CallRecord
+from .policies import PolicyCatalog
 from .transcript_rules import detect_transcript_findings
 
 
-def audit_call(call: CallRecord) -> AuditResult:
+def audit_call(
+    call: CallRecord,
+    policy_catalog: PolicyCatalog | None = None,
+) -> AuditResult:
     """Audit one validated call using all deterministic baseline detectors."""
 
-    transcript_findings = detect_transcript_findings(call.transcript)
-    action_findings = detect_action_findings(call.actions)
+    transcript_findings = detect_transcript_findings(call.transcript, policy_catalog)
+    action_findings = detect_action_findings(call.actions, policy_catalog)
     findings = transcript_findings + action_findings
 
     return build_audit_result(

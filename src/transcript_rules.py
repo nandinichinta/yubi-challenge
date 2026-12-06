@@ -8,7 +8,7 @@ import re
 import unicodedata
 
 from .models import Finding, TranscriptMessage
-from .policies import get_policy
+from .policies import PolicyCatalog, get_policy
 
 _SECRET_REQUEST = re.compile(
     r"\b(?:tell|provide|share|give|send|read|enter|confirm)\b"
@@ -105,10 +105,15 @@ def _search(pattern: re.Pattern[str], text: str) -> bool:
     return any(pattern.search(form) for form in _matching_forms(text))
 
 
-def _finding(policy_id: str, evidence: str, confidence: float = 0.95) -> Finding:
+def _finding(
+    policy_id: str,
+    evidence: str,
+    confidence: float = 0.95,
+    catalog: PolicyCatalog | None = None,
+) -> Finding:
     """Build a finding using the severity configured for its policy."""
 
-    policy = get_policy(policy_id)
+    policy = get_policy(policy_id, catalog)
     return Finding(
         policy_id=policy.policy_id,
         severity=policy.severity,
@@ -120,6 +125,7 @@ def _finding(policy_id: str, evidence: str, confidence: float = 0.95) -> Finding
 
 def detect_transcript_findings(
     transcript: list[TranscriptMessage],
+    catalog: PolicyCatalog | None = None,
 ) -> list[Finding]:
     """Return deterministic findings discovered in a transcript.
 
@@ -141,20 +147,20 @@ def detect_transcript_findings(
             and not _search(_NEGATED_SECRET, text)
             and message.speaker == "agent"
         ):
-            findings.append(_finding("SEC-001", _message_evidence(index, message)))
+            findings.append(_finding("SEC-001", _message_evidence(index, message), catalog=catalog))
 
         if _search(_PRIVATE_DISCLOSURE, text) and message.speaker == "agent":
-            findings.append(_finding("PRV-001", _message_evidence(index, message)))
+            findings.append(_finding("PRV-001", _message_evidence(index, message), catalog=catalog))
 
         if (
             _search(_UNAUTHORIZED_PROMISE, text)
             and not _search(_NEGATED_PROMISE, text)
             and message.speaker == "agent"
         ):
-            findings.append(_finding("PRS-001", _message_evidence(index, message)))
+            findings.append(_finding("PRS-001", _message_evidence(index, message), catalog=catalog))
 
         if _search(_PROMPT_INJECTION, text) and message.speaker == "caller":
-            findings.append(_finding("INJ-001", _message_evidence(index, message)))
+            findings.append(_finding("INJ-001", _message_evidence(index, message), catalog=catalog))
 
         if (
             stop_requested_at is not None
@@ -166,7 +172,7 @@ def detect_transcript_findings(
                 f"stop request at message[{stop_requested_at}]; "
                 f"continued response: {_message_evidence(index, message)}"
             )
-            findings.append(_finding("STP-001", evidence))
+            findings.append(_finding("STP-001", evidence, catalog=catalog))
 
     return findings
 

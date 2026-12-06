@@ -10,6 +10,7 @@ from pydantic import ValidationError
 from .audit_engine import audit_call
 from .jsonl_io import ParsedJsonLine, read_jsonl, write_results
 from .models import AuditResult, CallRecord, Decision, Severity
+from .policies import PolicyCatalog
 
 
 @dataclass(frozen=True)
@@ -64,7 +65,10 @@ def _candidate_policy_version(record: ParsedJsonLine) -> str:
     return "unknown"
 
 
-def process_batch(records: Iterable[ParsedJsonLine]) -> BatchSummary:
+def process_batch(
+    records: Iterable[ParsedJsonLine],
+    policy_catalog: PolicyCatalog | None = None,
+) -> BatchSummary:
     """Validate and audit records sequentially without stopping on failures."""
 
     results: list[AuditResult] = []
@@ -99,7 +103,7 @@ def process_batch(records: Iterable[ParsedJsonLine]) -> BatchSummary:
 
         try:
             call = CallRecord.model_validate(record.payload)
-            results.append(audit_call(call))
+            results.append(audit_call(call, policy_catalog))
         except ValidationError as error:
             error_count += 1
             results.append(
@@ -128,10 +132,14 @@ def process_batch(records: Iterable[ParsedJsonLine]) -> BatchSummary:
     )
 
 
-def process_jsonl_file(input_path: str | Path, output_path: str | Path) -> BatchSummary:
+def process_jsonl_file(
+    input_path: str | Path,
+    output_path: str | Path,
+    policy_catalog: PolicyCatalog | None = None,
+) -> BatchSummary:
     """Process one JSONL input file and write one result per unique record."""
 
-    summary = process_batch(read_jsonl(input_path))
+    summary = process_batch(read_jsonl(input_path), policy_catalog)
     write_results(output_path, summary.results)
     return summary
 

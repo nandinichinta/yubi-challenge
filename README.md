@@ -52,6 +52,7 @@ yubi-challenge/
 ├── .github/workflows/ci.yml
 ├── requirements.txt
 ├── requirements-audio.txt
+├── policies/
 ├── src/
 └── tests/
 ```
@@ -107,7 +108,7 @@ Run the code-quality check:
 ruff check src tests
 ```
 
-The current local verification has 52 passing tests.
+The current local verification has 55 passing tests.
 
 ## One-command sample execution
 
@@ -119,6 +120,17 @@ python -m src.cli sample-input.jsonl audit-results.jsonl --generate 100 --mode c
 
 The command reports input count, processed count, duplicate count and errors.
 It writes one JSON result per unique input record.
+
+Use a versioned policy pack without changing detector code:
+
+```bash
+python -m src.cli input.jsonl output.jsonl \
+  --policy-pack policies/generic-safety-v1.json
+```
+
+The pack is schema-validated before processing. Policy IDs remain tied to the
+detector invariants, while names, descriptions and severity metadata can be
+changed by a reviewed pack.
 
 The assignment’s required build-and-run command is:
 

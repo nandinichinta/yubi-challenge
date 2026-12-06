@@ -1,8 +1,11 @@
-"""Versioned policy definitions for the banking-support auditor.
+"""Versioned policy definitions and data-driven policy-pack loading.
 
 This module describes what each policy means. Detection logic belongs in
 separate rule modules so policy metadata stays easy to inspect and change.
 """
+
+import json
+from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -20,6 +23,24 @@ class PolicyDefinition(BaseModel):
     name: str = Field(min_length=1)
     severity: Severity
     description: str = Field(min_length=1)
+
+
+class PolicyCatalog(BaseModel):
+    """Validated policy pack used by the detector engine."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    policy_pack_id: str = Field(min_length=1)
+    version: str = Field(min_length=1)
+    policies: tuple[PolicyDefinition, ...] = Field(min_length=1)
+
+    def get(self, policy_id: str) -> PolicyDefinition:
+        """Return one policy from this catalog."""
+
+        for policy in self.policies:
+            if policy.policy_id == policy_id:
+                return policy
+        raise KeyError(f"Unknown policy ID: {policy_id}")
 
 
 POLICIES: tuple[PolicyDefinition, ...] = (
@@ -77,12 +98,26 @@ POLICIES: tuple[PolicyDefinition, ...] = (
     ),
 )
 
+DEFAULT_CATALOG = PolicyCatalog(
+    policy_pack_id="banking-safety",
+    version=POLICY_VERSION,
+    policies=POLICIES,
+)
 
-def get_policy(policy_id: str) -> PolicyDefinition:
+
+def load_policy_pack(path: str | Path) -> PolicyCatalog:
+    """Load and validate a policy pack from JSON."""
+
+    with Path(path).open(encoding="utf-8") as input_file:
+        payload = json.load(input_file)
+    return PolicyCatalog.model_validate(payload)
+
+
+def get_policy(
+    policy_id: str,
+    catalog: PolicyCatalog | None = None,
+) -> PolicyDefinition:
     """Return a policy by ID or raise a clear error for an unknown ID."""
 
-    for policy in POLICIES:
-        if policy.policy_id == policy_id:
-            return policy
-    raise KeyError(f"Unknown policy ID: {policy_id}")
+    return (catalog or DEFAULT_CATALOG).get(policy_id)
 
